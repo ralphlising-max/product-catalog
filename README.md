@@ -1,6 +1,6 @@
 # CvSU Mini Store
 
-A Mini Product Catalog built with **React + Vite** for **Laboratory Exercise 3: React Props and Component Communication** (DCIT26: Application Development and Emerging Technologies).
+A Mini Product Catalog built with **React + Vite** for **DCIT26: Application Development and Emerging Technologies**. Laboratory Exercise 3 covers props and component communication; Laboratory Exercise 4 adds live search, category filtering, price sorting, debouncing, and effects.
 
 ## Features
 
@@ -12,7 +12,11 @@ A Mini Product Catalog built with **React + Vite** for **Laboratory Exercise 3: 
 - Faded card style and a disabled button when a product is out of stock
 - `children` badges (`New` and `Sale`) passed into selected cards
 - Cart message updated through the `onAddToCart` callback prop
-- Responsive product grid
+- Controlled `SearchBar` with keyword, category, price sort, and Clear Filters
+- 300ms debounced search with a `useEffect` cleanup function
+- Derived `filteredProducts` list that never mutates the original data
+- Result count, empty state, and a dynamic browser tab title
+- Responsive filter bar and product grid
 
 ## Project structure
 
@@ -23,7 +27,9 @@ product-catalog/
 ├── src/
 │   ├── components/
 │   │   ├── ProductCard.jsx
-│   │   └── ProductCard.css
+│   │   ├── ProductCard.css
+│   │   ├── SearchBar.jsx
+│   │   └── SearchBar.css
 │   ├── data/
 │   │   └── products.js
 │   ├── App.jsx
@@ -62,7 +68,7 @@ npm run build
 
 Props flow **down**; the callback lets a child send information **up** by calling a parent function.
 
-## Lab requirements checklist
+## Lab 3 requirements checklist
 
 | Requirement | Where it is implemented |
 | --- | --- |
@@ -76,7 +82,33 @@ Props flow **down**; the callback lets a child send information **up** by callin
 | `children` badges on at least two cards | `badgesById` in `App.jsx` |
 | Responsive grid | `.product-grid` in `App.css` |
 
-## Guide questions
+## Laboratory Exercise 4: Live Search and Filter
+
+Lab 4 extends the catalog with a controlled search bar, category filter, price sorting, and two effects.
+
+### How Lab 4 works
+
+1. `SearchBar` is controlled: `searchText`, `category`, and `sortOrder` come from `App` state, and every change calls a handler prop.
+2. `searchText` updates on every keystroke. A 300ms `useEffect` timer copies it into `debouncedSearch`; the cleanup cancels the previous timer so only the last pause in typing is applied.
+3. `filteredProducts` is computed during render: filter by `debouncedSearch` (case-insensitive title match), then by category, then sort a copy with `[...filtered]`.
+4. A second `useEffect` sets `document.title` to `CvSU Mini Store (N results)` whenever the result count changes.
+5. Clear Filters resets the keyword, category, and sort order. The Lab 3 cart state keeps working independently.
+
+### Lab 4 requirements checklist
+
+| Requirement | Where it is implemented |
+| --- | --- |
+| Controlled search input, category, and sort controls | `src/components/SearchBar.jsx` |
+| Search, category, and sort state | `src/App.jsx` |
+| 300ms debounce with cleanup | Debounce `useEffect` in `App.jsx` |
+| Filtering and sorting without mutation | `filtered` and `[...filtered].sort()` in `App.jsx` |
+| Result count | `.product-count` in `App.jsx` |
+| Friendly empty state | `.empty-state` in `App.jsx` and `App.css` |
+| Dynamic browser tab title | Second `useEffect` in `App.jsx` |
+| Clear Filters resets all controls | `handleClearFilters` in `App.jsx` |
+| Responsive filter bar | `SearchBar.css` media queries |
+
+## Lab 3 guide questions
 
 ### 1. What is the difference between props and state?
 
@@ -98,13 +130,36 @@ A function is also a value, so `App` can pass `handleAddToCart` down as a prop. 
 
 `children` lets you pass JSX between a component's opening and closing tags, so the component can wrap and render arbitrary content. A normal prop passes a specific named value; `children` makes a component composable. Here, `ProductCard` renders whatever badge `App` places inside it, without hard-coding "New" or "Sale" into the card.
 
+## Lab 4 guide questions
+
+### 1. Why do we use two separate states, searchText and debouncedSearch, instead of only one?
+
+`searchText` is the controlled input's value and updates on every keystroke so typing feels instant. `debouncedSearch` is the value actually used for filtering and changes only after a 300ms pause. With only one state, the input would either lag behind the user or the list would re-filter on every keystroke.
+
+### 2. What would happen if the debounce effect did not return a cleanup function?
+
+Every keystroke would leave an old timer running. Several timers could fire, `setDebouncedSearch` could run multiple times with stale values, and filtering would happen after every pause instead of only the last one. The cleanup cancels the previous timer so only the newest search is applied.
+
+### 3. What is the purpose of the dependency array? What happens if it is empty ([])? What happens if it is left out completely?
+
+The dependency array tells React which values an effect depends on, and the effect re-runs when one of them changes. An empty array (`[]`) runs the effect once after the first render (and cleanup on unmount), so `debouncedSearch` would never update after typing. Leaving it out runs the effect after every render, so unrelated renders such as adding to cart would restart the timer and delay the search.
+
+### 4. Why should we avoid sorting the original products array directly?
+
+`sort()` mutates the array in place. Sorting `products` directly would change the imported source data for every component and destroy the original order. Copying with `[...filtered]` and sorting the copy keeps the data immutable and the result predictable.
+
+### 5. Is the filtered product list better stored in its own state, or calculated from existing state during rendering? Explain your choice.
+
+Calculated during rendering. The filtered list is derived from existing state, so storing it separately would duplicate the source of truth and could become out of sync when the search, category, sort, or products change. Deriving keeps the UI consistent with less code; `useMemo` can be added only if the calculation becomes expensive.
+
 ## Notes
 
+- The Lab 3 cart state and the Lab 4 filter state both live in `App`; `SearchBar` is controlled and has no state of its own.
 - To see the default category in action, remove `category={product.category}` from one `ProductCard` in `App.jsx`; that card will display `General`.
-- `useState` is used only in `App`, as required. Laboratory Exercise 4 covers it in more detail.
 
 ## Git and submission
 
 The project is published at **https://github.com/ralphlising-max/product-catalog**.
 
-The `main` branch contains the project setup, product data, `ProductCard` component, catalog/callback implementation, and documentation commits.
+- `main` contains the Laboratory Exercise 3 version.
+- `lab4-live-search` contains the Laboratory Exercise 4 extension. It has separate commits for the SearchBar, filtering and sorting, debounce and title effects, styling, and documentation. It is pushed to `origin` but is not merged into `main`.
