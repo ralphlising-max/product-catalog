@@ -1,0 +1,50 @@
+:root {
+  color-scheme: light;
+
+  --green-950: #0a2b20;
+  --green-900: #0f3d2e;
+  --green-800: #14532d;
+  --green-700: #166534;
+  --green-600: #15803d;
+  --gold-500: #e0a92e;
+  --cream: #f6f5ef;
+  --surface: #ffffff;
+  --ink: #1b241f;
+  --muted: #5f6b64;
+  --border: #e1e3db;
+
+  font-family:
+    'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif;
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--ink);
+  background: var(--cream);
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100vh;
+  background: var(--cream);
+}
+
+button {
+  font: inherit;
+}
+
+svg {
+  display: block;
+}
+
+:focus-visible {
+  outline: 2px solid var(--gold-500);
+  outline-offset: 2px;
+}
