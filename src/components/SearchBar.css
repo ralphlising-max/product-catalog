@@ -1,0 +1,121 @@
+.search-bar {
+  display: grid;
+  grid-template-columns:
+    minmax(220px, 1.6fr) minmax(160px, 1fr)
+    minmax(180px, 1fr) auto;
+  align-items: end;
+  gap: 14px;
+  padding: 18px;
+  margin-bottom: 26px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  box-shadow: 0 12px 28px -26px rgba(10, 43, 32, 0.55);
+}
+
+.search-bar__field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.search-bar__field label {
+  color: var(--muted);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.search-bar__input-wrap {
+  position: relative;
+}
+
+.search-bar__icon {
+  position: absolute;
+  top: 50%;
+  left: 12px;
+  color: var(--muted);
+  pointer-events: none;
+  transform: translateY(-50%);
+}
+
+.search-bar input,
+.search-bar select {
+  width: 100%;
+  min-height: 42px;
+  padding: 10px 12px;
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.9rem;
+  background: #fdfdfb;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  transition:
+    border-color 0.15s ease,
+    box-shadow 0.15s ease;
+}
+
+.search-bar input {
+  padding-left: 38px;
+}
+
+.search-bar input::placeholder {
+  color: #98a099;
+}
+
+.search-bar input:hover,
+.search-bar select:hover {
+  border-color: #c9d3c6;
+}
+
+.search-bar input:focus,
+.search-bar select:focus {
+  outline: none;
+  border-color: var(--green-600);
+  box-shadow: 0 0 0 3px rgba(21, 128, 61, 0.12);
+}
+
+.search-bar select {
+  cursor: pointer;
+}
+
+.search-bar__clear {
+  min-height: 42px;
+  padding: 10px 16px;
+  color: var(--green-900);
+  font: inherit;
+  font-size: 0.88rem;
+  font-weight: 700;
+  white-space: nowrap;
+  background: #eef3ea;
+  border: 1px solid #cfdcc9;
+  border-radius: 10px;
+  cursor: pointer;
+  transition:
+    background 0.15s ease,
+    border-color 0.15s ease;
+}
+
+.search-bar__clear:hover {
+  background: #e3eddd;
+  border-color: #b8cbb0;
+}
+
+.search-bar__clear:active {
+  transform: translateY(1px);
+}
+
+@media (max-width: 900px) {
+  .search-bar {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 560px) {
+  .search-bar {
+    grid-template-columns: 1fr;
+    padding: 16px;
+  }
+}
