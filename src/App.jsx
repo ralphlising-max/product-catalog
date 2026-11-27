@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import ProductCard from './components/ProductCard'
 import SearchBar from './components/SearchBar'
 import products from './data/products'
@@ -37,8 +37,18 @@ function App() {
 
   // Search, category, and sort state for Laboratory Exercise 4.
   const [searchText, setSearchText] = useState('')
+  const [debouncedSearch, setDebouncedSearch] = useState('')
   const [category, setCategory] = useState('All')
   const [sortOrder, setSortOrder] = useState('default')
+
+  // Wait for a 300ms pause in typing before using the keyword for filtering.
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setDebouncedSearch(searchText)
+    }, 300)
+
+    return () => clearTimeout(timer)
+  }, [searchText])
 
   // Callback prop: the child calls this with the product title.
   function handleAddToCart(title) {
@@ -48,11 +58,12 @@ function App() {
 
   function handleClearFilters() {
     setSearchText('')
+    setDebouncedSearch('')
     setCategory('All')
     setSortOrder('default')
   }
 
-  const normalizedSearch = searchText.trim().toLowerCase()
+  const normalizedSearch = debouncedSearch.trim().toLowerCase()
 
   // Keep products whose title matches the keyword and whose category matches.
   const filtered = products.filter((product) => {
@@ -71,6 +82,11 @@ function App() {
     if (sortOrder === 'desc') return b.price - a.price
     return 0
   })
+
+  // Keep the browser tab title in sync with the number of matching products.
+  useEffect(() => {
+    document.title = `CvSU Mini Store (${filteredProducts.length} results)`
+  }, [filteredProducts.length])
 
   return (
     <div className="app">
