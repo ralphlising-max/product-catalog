@@ -94,11 +94,12 @@ function App() {
         <div className="store-header__inner">
           <div>
             <p className="store-header__eyebrow">
-              DCIT26 · Laboratory Exercise 3
+              DCIT26 · Laboratory Exercise 4
             </p>
             <h1>CvSU Mini Store</h1>
             <p className="store-header__subtitle">
-              A small catalog built with reusable React components and props.
+              Live search, filtering, and sorting built on reusable React
+              components.
             </p>
           </div>
 
@@ -184,7 +185,7 @@ function App() {
       </main>
 
       <footer className="store-footer">
-        <p>Laboratory Exercise 3 · React Props and Component Communication</p>
+        <p>Laboratory Exercise 4 · React useState and useEffect</p>
       </footer>
     </div>
   )
