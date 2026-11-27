@@ -105,21 +105,6 @@ A function is also a value, so `App` can pass `handleAddToCart` down as a prop. 
 
 ## Git and submission
 
-The repository already contains five commits on the `main` branch:
+The project is published at **https://github.com/ralphlising-max/product-catalog**.
 
-```text
-docs: answer the guide questions
-feat: render catalog and connect onAddToCart callback
-feat: build reusable ProductCard with stock states
-feat: add product data
-chore: set up Vite React project
-```
-
-To publish it, create an empty repository on GitHub, then run:
-
-```bash
-git remote add origin https://github.com/<your-username>/product-catalog.git
-git push -u origin main
-```
-
-Submit the GitHub repository link.
+The `main` branch contains the project setup, product data, `ProductCard` component, catalog/callback implementation, and documentation commits.
