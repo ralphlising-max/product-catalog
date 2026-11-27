@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import ProductCard from './components/ProductCard'
+import SearchBar from './components/SearchBar'
 import products from './data/products'
 import './App.css'
 
@@ -30,15 +31,46 @@ function CartIcon({ size = 20 }) {
 }
 
 function App() {
-  // Cart state lives in the parent only.
+  // Cart state from Laboratory Exercise 3.
   const [cartCount, setCartCount] = useState(0)
   const [lastAdded, setLastAdded] = useState('')
+
+  // Search, category, and sort state for Laboratory Exercise 4.
+  const [searchText, setSearchText] = useState('')
+  const [category, setCategory] = useState('All')
+  const [sortOrder, setSortOrder] = useState('default')
 
   // Callback prop: the child calls this with the product title.
   function handleAddToCart(title) {
     setCartCount((count) => count + 1)
     setLastAdded(title)
   }
+
+  function handleClearFilters() {
+    setSearchText('')
+    setCategory('All')
+    setSortOrder('default')
+  }
+
+  const normalizedSearch = searchText.trim().toLowerCase()
+
+  // Keep products whose title matches the keyword and whose category matches.
+  const filtered = products.filter((product) => {
+    const matchesSearch = product.title
+      .toLowerCase()
+      .includes(normalizedSearch)
+    const matchesCategory =
+      category === 'All' || product.category === category
+
+    return matchesSearch && matchesCategory
+  })
+
+  // Sort a shallow copy so the imported products array is never mutated.
+  const filteredProducts = [...filtered].sort((a, b) => {
+    if (sortOrder === 'asc') return a.price - b.price
+    if (sortOrder === 'desc') return b.price - a.price
+    return 0
+  })
 
   return (
     <div className="app">
@@ -77,26 +109,61 @@ function App() {
           </p>
         </div>
 
+        <SearchBar
+          searchText={searchText}
+          onSearchChange={setSearchText}
+          category={category}
+          onCategoryChange={setCategory}
+          sortOrder={sortOrder}
+          onSortChange={setSortOrder}
+          onClearFilters={handleClearFilters}
+        />
+
         <section aria-labelledby="products-heading">
           <div className="section-heading">
             <h2 id="products-heading">Products</h2>
-            <span className="product-count">{products.length} items</span>
+            <span className="product-count" aria-live="polite">
+              Showing {filteredProducts.length} of {products.length} products
+            </span>
           </div>
 
-          <div className="product-grid">
-            {products.map((product) => (
-              <ProductCard
-                key={product.id}
-                title={product.title}
-                price={product.price}
-                category={product.category}
-                inStock={product.inStock}
-                onAddToCart={handleAddToCart}
-              >
-                {badgesById[product.id]}
-              </ProductCard>
-            ))}
-          </div>
+          {filteredProducts.length === 0 ? (
+            <div className="empty-state">
+              <div className="empty-state__icon" aria-hidden="true">
+                <svg
+                  width="24"
+                  height="24"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.8"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
+                  <circle cx="11" cy="11" r="7" />
+                  <path d="m21 21-4.35-4.35" />
+                </svg>
+              </div>
+              <p className="empty-state__text">
+                No products found. Try a different keyword or category.
+              </p>
+            </div>
+          ) : (
+            <div className="product-grid">
+              {filteredProducts.map((product) => (
+                <ProductCard
+                  key={product.id}
+                  title={product.title}
+                  price={product.price}
+                  category={product.category}
+                  inStock={product.inStock}
+                  onAddToCart={handleAddToCart}
+                >
+                  {badgesById[product.id]}
+                </ProductCard>
+              ))}
+            </div>
+          )}
         </section>
       </main>
 
